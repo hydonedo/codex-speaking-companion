@@ -37,6 +37,8 @@ install -m 644 \
   "$workspace/live/bridge.mjs" \
   "$workspace/live/config.mjs" \
   "$workspace/live/core.mjs" \
+  "$workspace/live/rolling-summary.mjs" \
+  "$workspace/live/turn-lifecycle.mjs" \
   "$contents_path/Resources/live/"
 install -m 644 \
   "$workspace/live/public/index.html" \

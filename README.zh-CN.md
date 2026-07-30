@@ -61,6 +61,9 @@
 - 可关闭的实时字幕；
 - 手动结束课程；
 - 只分析本次转写文本的总结；
+- 每 20 条有效转写或每 3 分钟进行一次仅存于内存的后台证据 checkpoint，并且
+  只在 End 时生成一次最终费曼总结；
+- 最终总结安全中断并超时后，可只重试总结，不会再次停止 Live；
 - 纠错证据只来自学习者原话；
 - 每个费曼提示都关联一个真正保留的问题；
 - 一个持续复用的专用 Codex 任务；
@@ -108,10 +111,19 @@ Live 实机验证。
 git clone https://github.com/hydonedo/codex-speaking-companion.git
 cd codex-speaking-companion
 ./scripts/validate.sh
-./scripts/run-app.sh
+./scripts/install-app.sh
 ```
 
-本地开发版本使用 ad-hoc 签名。第一次使用时，macOS 可能会请求麦克风权限。
+安装脚本会构建一个使用 ad-hoc 签名的本地 App，并把它放到
+`~/Applications/Codex Speaking Companion.app`。以后可直接通过 Spotlight
+或用户“应用程序”文件夹打开，不会留下 Terminal 窗口。第一次使用时，macOS
+可能会请求麦克风权限。
+
+如果只想从源码目录临时运行而不安装：
+
+```bash
+./scripts/run-app.sh
+```
 
 ### 首次启动
 
@@ -158,6 +170,8 @@ CODEX_SPEAKING_THREAD_ID="<task-id>" ./scripts/run-app.sh
 
 活动课程达到 15 分钟后，bridge 会自动结束。空白或失败的转写不会被伪装成
 成功课程。
+如果 Live 已安全结束、但最终总结超时，悬浮球会显示“重试总结”；点击后只会
+重跑总结，不会重新启动或再次停止实时会话。
 
 ## 本地控制
 
@@ -170,11 +184,29 @@ CODEX_SPEAKING_THREAD_ID="<task-id>" ./scripts/run-app.sh
 Live 期间正常退出会先请求结束课程，只有任务写入确认后才关闭。崩溃、强制
 终止或直接杀进程永远不会被标记为课程完成。
 
+### 真正退出后如何重新打开
+
+关闭悬浮窗只会隐藏它。只要 App 仍在运行，就可以点击菜单栏的波形图标或 Dock
+图标，重新显示同一个悬浮球。
+
+如果选择“退出”，App 进程会真正结束，因此菜单栏图标和本次运行的 Dock 图标
+也会消失。此时可通过以下任一入口重新启动：
+
+- Spotlight：按 Command-Space，输入 `Codex Speaking Companion`；
+- Finder：打开个人文件夹中的“应用程序”；
+- Dock：App 启动后，选择一次“选项 → 在程序坞中保留”，即可得到长期的一键
+  启动入口。
+
+App 不会自行修改 Dock 数据库、添加登录项，也不会在退出后偷偷留在后台。
+
 ## 一分钟隐私说明
 
 - App 不录制或保存原始麦克风音频；
 - 音频会通过 WebRTC 传输到为 Codex 实时语音提供能力的服务；
 - 转写文本和课程总结会发送并保存在专用 Codex 任务中；
+- Live 期间，有限长度的转写片段也可能发送给隔离的临时 checkpoint turn
+  分析；验证后的候选只保留在 bridge 内存中，诊断文件只记录数量和耗时，不
+  保存 checkpoint 正文；
 - 本地学习状态会保存最近学习重点和最多 200 条复习提示，其中可能包含简短的
   学习者原话；
 - 本地诊断只保存状态和计数，不保存转写文本、SDP、token、原始音频或 stderr
@@ -248,8 +280,8 @@ Live 期间正常退出会先请求结束课程，只有任务写入确认后才
 
 请勿在公开 issue 中上传真实转写、Codex task ID、token 或私人桌面截图。
 
-项目联系邮箱：[hello@paxlab.art](mailto:hello@paxlab.art)。公开 bug 和功能
-建议请优先使用 GitHub Issues。
+公开 bug 和功能建议请使用 GitHub Issues。安全问题请使用 GitHub Private
+Vulnerability Reporting。
 
 ## 许可证
 

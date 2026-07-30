@@ -51,6 +51,25 @@
   initialization, workspace creation, or Codex task creation.
 - Updated compatibility documentation to record the successful official
   stable 0.146.0 core-flow acceptance and reject the incompatible 0.136 path.
+- Added a guarded user-level installer that places a Launch Services-preferred
+  App in `~/Applications`, serializes concurrent installs, and validates both
+  first install and replacement, plus bilingual Spotlight, Finder, and
+  optional user-controlled Dock instructions after a full Quit.
+- Removed the provisional public contact email; GitHub Issues and Private
+  Vulnerability Reporting remain the published project channels.
+- Added serialized, best-effort rolling evidence checkpoints every 20 accepted
+  transcript items or three minutes. Checkpoints are ephemeral, memory-only,
+  learner-evidence validated, and never generate Feynman prompts.
+- Changed End to merge validated checkpoints with the uncovered transcript
+  tail before one final summary, while falling back to the complete bounded
+  transcript when no checkpoint succeeds.
+- Added per-turn timeouts with official `turn/interrupt`, terminal
+  confirmation before final-summary retry, fail-closed checkpoint cleanup, a
+  `SUMMARY_RETRYABLE` state, and summary-only retry without a second realtime
+  stop.
+- Added retry-aware Orb, browser, menu-bar, and safe-Quit behavior, plus
+  79-item, 120-item, 60,000-character, privacy, and integration regression
+  coverage.
 
 No release tag, binary distribution, Developer ID signing, or notarization has
 occurred.

@@ -39,6 +39,16 @@ Use a test Codex task and non-sensitive speech. Complete:
     `codex-cli 0.145.9`. Confirm startup fails before app-server, task creation,
     config, pending journal, microphone, or realtime, and shows an actionable
     `0.146.0 or later` message.
+19. Complete a 10–15 minute lesson with at least 79 transcript items. Confirm
+    background checkpoints do not interrupt audio and End produces one final
+    summary.
+20. Inject one checkpoint timeout. Confirm Live remains `LIVE`, no transcript
+    or checkpoint file is created, and End covers the failed segment as tail.
+21. Inject a final-summary timeout after realtime stops. Confirm the state is
+    `SUMMARY_RETRYABLE`, not `FAILED`, and clicking the Orb retries summary
+    without a second `thread/realtime/stop`.
+22. Quit while `SUMMARY_RETRYABLE`. Confirm the App stays open unless the user
+    explicitly chooses to abandon that summary.
 
 ## Required receipts
 
@@ -56,6 +66,10 @@ For every successful lesson, verify:
 - no stale summary or cross-task write occurred.
 - the task echo matches the rendered summary byte for byte;
 - the pending journal is absent after a fully committed lesson.
+- checkpoint diagnostics contain counts and timing only, never transcript,
+  source quotes, or generated checkpoint content;
+- Feynman prompts are generated once in the final summary, never in a
+  checkpoint.
 
 An empty or one-sided transcript, unconfirmed task write, forced termination,
 or transport close before End is a failure, not a completed lesson.

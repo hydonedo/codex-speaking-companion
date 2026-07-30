@@ -11,8 +11,17 @@ feedback patch has passed source-only validation but not a new supervised Live
 lesson. Later Codex versions may still change methods, fields, capabilities,
 feature names, or notifications.
 
+The rolling-summary checkpoint and summary-retry patch has passed offline
+source, unit, Swift build, packaging, privacy, and temporary-install
+validation, but has not yet passed a supervised 10–15 minute lesson. In
+particular, the upstream app-server's ability to accept an isolated ephemeral
+checkpoint turn while realtime remains active still requires runtime
+confirmation. A rejected checkpoint is disabled for that lesson and falls
+back to final transcript processing without failing Live.
+
 The App fails closed on an incompatible response. It does not attempt broad
-automatic retries.
+automatic retries; a final-summary timeout with confirmed safe turn
+termination requires an explicit Orb click to retry.
 
 Earlier supervised attempts exposed three retired feature flags, an omitted
 `canAcceptDirectInput` response field, and the old-CLI protocol mismatch before
@@ -81,3 +90,5 @@ Support. The dedicated Codex task must be removed separately.
 
 The App has no login item, daemon, or background helper. Quit stops the bridge.
 The status item and Dock recovery entry exist only while the App is running.
+The source installer provides a stable user-level Applications entry for
+relaunch, but it does not start the App at login or pin it to the Dock.

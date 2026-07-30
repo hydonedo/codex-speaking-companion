@@ -62,6 +62,9 @@ Verified in the private LAB lineage:
 - optional captions;
 - manual End;
 - transcript-bounded summary with exact source-quote validation;
+- in-memory rolling evidence checkpoints every 20 accepted items or three
+  minutes, with one final Feynman summary at End;
+- summary-only retry after a safely interrupted final-summary timeout;
 - learner-only correction evidence and issue-linked Feynman prompts;
 - one persistent Codex task;
 - local Feynman review state;
@@ -103,11 +106,19 @@ bundle as a hidden Codex binary dependency.
 git clone https://github.com/hydonedo/codex-speaking-companion.git
 cd codex-speaking-companion
 ./scripts/validate.sh
-./scripts/run-app.sh
+./scripts/install-app.sh
 ```
 
-The source build is ad-hoc signed for local development. macOS may request
-microphone access on first use.
+The installer builds an ad-hoc-signed local App and places it at
+`~/Applications/Codex Speaking Companion.app`. Open it from Spotlight or your
+user Applications folder; no Terminal stays open. macOS may request microphone
+access on first use.
+
+For a source-tree-only development launch without installing:
+
+```bash
+./scripts/run-app.sh
+```
 
 ### First launch
 
@@ -159,6 +170,9 @@ not silently create a replacement and split the learning history.
 
 The bridge automatically Ends an active lesson after 15 minutes. A failed or
 empty transcript is never presented as a successful lesson.
+If the final summary times out after Live has stopped, the Orb changes to
+`Retry Summary`; that retry does not restart or stop the realtime session
+again.
 
 ## Local controls
 
@@ -172,12 +186,31 @@ Normal Quit during Live requests End first and exits only after the task write
 is confirmed. Crash or forced termination is never labeled as lesson
 completion.
 
+### Reopen after Quit
+
+Closing the floating panel only hides it; while the App is still running, use
+the menu-bar waveform or Dock icon to show the same Orb again.
+
+A full Quit stops the process, so its menu-bar item and temporary Dock icon
+also disappear. Relaunch the installed App with either:
+
+- Spotlight: press Command-Space and type `Codex Speaking Companion`;
+- Finder: open your home folder, then `Applications`;
+- Dock: after launching, choose `Options → Keep in Dock` once if you want a
+  permanent one-click launcher.
+
+The App does not edit the Dock database, add a login item, or remain running
+after Quit.
+
 ## Privacy in one minute
 
 - Raw microphone audio is not recorded or saved by this App.
 - Audio is transmitted by WebRTC to the service powering Codex realtime.
 - The transcript and lesson summary are sent to and stored in the dedicated
   Codex task.
+- During Live, bounded transcript segments may also be analyzed by isolated
+  ephemeral checkpoint turns. Their validated candidates stay only in bridge
+  memory; diagnostics store counts and timing, not checkpoint text.
 - Local learning state stores the latest focus and up to 200 review prompts,
   including short exact transcript excerpts.
 - Local diagnostics contain states and counts, not transcript text, SDP,
@@ -256,8 +289,8 @@ improvements, and transcript-recovery work are welcome. Please read
 Never attach a real transcript, task ID, token, or private desktop screenshot
 to a public issue.
 
-Project contact: [hello@paxlab.art](mailto:hello@paxlab.art). Public bug
-reports and feature requests should use GitHub Issues.
+Public bug reports and feature requests should use GitHub Issues. Security
+reports should use GitHub Private Vulnerability Reporting.
 
 ## License
 
