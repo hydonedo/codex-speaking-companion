@@ -108,10 +108,19 @@ Live 实机验证。
 git clone https://github.com/hydonedo/codex-speaking-companion.git
 cd codex-speaking-companion
 ./scripts/validate.sh
-./scripts/run-app.sh
+./scripts/install-app.sh
 ```
 
-本地开发版本使用 ad-hoc 签名。第一次使用时，macOS 可能会请求麦克风权限。
+安装脚本会构建一个使用 ad-hoc 签名的本地 App，并把它放到
+`~/Applications/Codex Speaking Companion.app`。以后可直接通过 Spotlight
+或用户“应用程序”文件夹打开，不会留下 Terminal 窗口。第一次使用时，macOS
+可能会请求麦克风权限。
+
+如果只想从源码目录临时运行而不安装：
+
+```bash
+./scripts/run-app.sh
+```
 
 ### 首次启动
 
@@ -169,6 +178,21 @@ CODEX_SPEAKING_THREAD_ID="<task-id>" ./scripts/run-app.sh
 
 Live 期间正常退出会先请求结束课程，只有任务写入确认后才关闭。崩溃、强制
 终止或直接杀进程永远不会被标记为课程完成。
+
+### 真正退出后如何重新打开
+
+关闭悬浮窗只会隐藏它。只要 App 仍在运行，就可以点击菜单栏的波形图标或 Dock
+图标，重新显示同一个悬浮球。
+
+如果选择“退出”，App 进程会真正结束，因此菜单栏图标和本次运行的 Dock 图标
+也会消失。此时可通过以下任一入口重新启动：
+
+- Spotlight：按 Command-Space，输入 `Codex Speaking Companion`；
+- Finder：打开个人文件夹中的“应用程序”；
+- Dock：App 启动后，选择一次“选项 → 在程序坞中保留”，即可得到长期的一键
+  启动入口。
+
+App 不会自行修改 Dock 数据库、添加登录项，也不会在退出后偷偷留在后台。
 
 ## 一分钟隐私说明
 
@@ -248,8 +272,8 @@ Live 期间正常退出会先请求结束课程，只有任务写入确认后才
 
 请勿在公开 issue 中上传真实转写、Codex task ID、token 或私人桌面截图。
 
-项目联系邮箱：[hello@paxlab.art](mailto:hello@paxlab.art)。公开 bug 和功能
-建议请优先使用 GitHub Issues。
+公开 bug 和功能建议请使用 GitHub Issues。安全问题请使用 GitHub Private
+Vulnerability Reporting。
 
 ## 许可证
 

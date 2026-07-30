@@ -103,11 +103,19 @@ bundle as a hidden Codex binary dependency.
 git clone https://github.com/hydonedo/codex-speaking-companion.git
 cd codex-speaking-companion
 ./scripts/validate.sh
-./scripts/run-app.sh
+./scripts/install-app.sh
 ```
 
-The source build is ad-hoc signed for local development. macOS may request
-microphone access on first use.
+The installer builds an ad-hoc-signed local App and places it at
+`~/Applications/Codex Speaking Companion.app`. Open it from Spotlight or your
+user Applications folder; no Terminal stays open. macOS may request microphone
+access on first use.
+
+For a source-tree-only development launch without installing:
+
+```bash
+./scripts/run-app.sh
+```
 
 ### First launch
 
@@ -171,6 +179,22 @@ empty transcript is never presented as a successful lesson.
 Normal Quit during Live requests End first and exits only after the task write
 is confirmed. Crash or forced termination is never labeled as lesson
 completion.
+
+### Reopen after Quit
+
+Closing the floating panel only hides it; while the App is still running, use
+the menu-bar waveform or Dock icon to show the same Orb again.
+
+A full Quit stops the process, so its menu-bar item and temporary Dock icon
+also disappear. Relaunch the installed App with either:
+
+- Spotlight: press Command-Space and type `Codex Speaking Companion`;
+- Finder: open your home folder, then `Applications`;
+- Dock: after launching, choose `Options → Keep in Dock` once if you want a
+  permanent one-click launcher.
+
+The App does not edit the Dock database, add a login item, or remain running
+after Quit.
 
 ## Privacy in one minute
 
@@ -256,8 +280,8 @@ improvements, and transcript-recovery work are welcome. Please read
 Never attach a real transcript, task ID, token, or private desktop screenshot
 to a public issue.
 
-Project contact: [hello@paxlab.art](mailto:hello@paxlab.art). Public bug
-reports and feature requests should use GitHub Issues.
+Public bug reports and feature requests should use GitHub Issues. Security
+reports should use GitHub Private Vulnerability Reporting.
 
 ## License
 

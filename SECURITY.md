@@ -9,8 +9,8 @@ latest `main` branch and the newest source release.
 
 Use GitHub Private Vulnerability Reporting when the repository is public.
 Please do not open a public issue for a security vulnerability.
-If Private Vulnerability Reporting is unavailable, contact
-[hello@paxlab.art](mailto:hello@paxlab.art).
+If Private Vulnerability Reporting is unavailable, do not disclose the issue
+publicly; no fallback security email is currently published.
 
 Do not include real speech, transcripts, task IDs, account information,
 credentials, or private screenshots. A minimal synthetic reproduction is

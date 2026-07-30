@@ -51,6 +51,12 @@
   initialization, workspace creation, or Codex task creation.
 - Updated compatibility documentation to record the successful official
   stable 0.146.0 core-flow acceptance and reject the incompatible 0.136 path.
+- Added a guarded user-level installer that places a Launch Services-preferred
+  App in `~/Applications`, serializes concurrent installs, and validates both
+  first install and replacement, plus bilingual Spotlight, Finder, and
+  optional user-controlled Dock instructions after a full Quit.
+- Removed the provisional public contact email; GitHub Issues and Private
+  Vulnerability Reporting remain the published project channels.
 
 No release tag, binary distribution, Developer ID signing, or notarization has
 occurred.

@@ -81,3 +81,5 @@ Support. The dedicated Codex task must be removed separately.
 
 The App has no login item, daemon, or background helper. Quit stops the bridge.
 The status item and Dock recovery entry exist only while the App is running.
+The source installer provides a stable user-level Applications entry for
+relaunch, but it does not start the App at login or pin it to the Dock.
