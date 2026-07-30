@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Codex Speaking Companion</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Speaking Companion</span>
+        </div>
+        <div class="status-wrap" aria-live="polite">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status">正在连接本地桥接器…</span>
+        </div>
+      </header>
+
+      <section class="live-stage" aria-labelledby="lesson-title">
+        <div
+          id="live-orb"
+          class="live-orb"
+          data-phase="bootstrapping"
+          data-muted="false"
+          aria-hidden="true"
+        ></div>
+        <div class="live-copy">
+          <p class="eyebrow">CODEX LIVE ENGLISH · LAB</p>
+          <h1 id="lesson-title">Speak. Listen. Learn.</h1>
+          <p class="lede">自然对话，结束后自动形成纠错与费曼复习。</p>
+          <div class="time-wrap">
+            <span id="timer" class="timer" aria-label="Lesson elapsed time">00:00</span>
+            <span class="time-limit">15:00 自动总结</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Lesson controls">
+        <label class="voice-control" for="voice">
+          <span>Voice</span>
+          <select id="voice" disabled>
+            <option value="marin">Marin</option>
+          </select>
+        </label>
+        <button id="start" class="primary" type="button" disabled>Start Live</button>
+        <button id="mute" type="button" disabled>Mute</button>
+        <button id="end" class="danger" type="button" disabled>End &amp; Summarize</button>
+      </section>
+
+      <section
+        id="transcript-panel"
+        class="panel transcript-panel"
+        aria-labelledby="transcript-title"
+      >
+        <div class="panel-heading">
+          <div class="panel-title">
+            <h2 id="transcript-title">Live captions</h2>
+            <span class="privacy">音频不录制、不保存</span>
+          </div>
+          <button
+            id="captions-toggle"
+            class="captions-toggle"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            aria-controls="transcript"
+          >
+            <span>Subtitles</span>
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+            <span id="captions-state">On</span>
+          </button>
+        </div>
+        <p id="caption-status" class="caption-status" aria-live="polite" hidden></p>
+        <div id="transcript" class="transcript" aria-live="polite">
+          <p class="empty">点击 Start Live 开始对话。</p>
+        </div>
+        <p id="captions-off" class="captions-off" hidden>
+          Listening mode · 字幕仍会在后台用于本次总结。
+        </p>
+      </section>
+
+      <section class="panel summary-panel" aria-labelledby="summary-title">
+        <div class="panel-heading">
+          <h2 id="summary-title">Lesson Summary</h2>
+        </div>
+        <pre id="summary" class="summary">结束对话后，这里会显示语法、表达、词汇和费曼复习提示。</pre>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <audio id="remote-audio" autoplay></audio>
+    </main>
+
+    <section
+      id="overlay-surface"
+      class="overlay-surface"
+      aria-label="Codex Speaking Companion"
+      hidden
+    >
+      <button
+        id="overlay-orb"
+        class="overlay-orb"
+        type="button"
+        aria-label="Connecting to Speaking Companion"
+        aria-disabled="true"
+      >
+        <img
+          class="overlay-orb-image"
+          src="/orb.png"
+          width="72"
+          height="72"
+          alt=""
+          draggable="false"
+        >
+      </button>
+      <div id="overlay-caption-shell" class="overlay-caption-shell">
+        <p
+          id="overlay-caption"
+          class="overlay-caption"
+          aria-live="polite"
+          aria-atomic="true"
+        >正在连接本地桥接器…</p>
+      </div>
+    </section>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
