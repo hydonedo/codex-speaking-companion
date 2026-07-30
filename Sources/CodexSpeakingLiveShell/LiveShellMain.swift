@@ -424,6 +424,25 @@ private final class LiveShellAppDelegate: NSObject,
             terminationPending = true
             armTerminationTimeout()
             return .terminateLater
+        case "SUMMARY_RETRYABLE":
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = "课程总结可以重试"
+            alert.informativeText =
+                "Live 已安全结束。可以先重试总结，也可以保持应用打开或明确放弃本次总结后退出。"
+            alert.addButton(withTitle: "重试总结")
+            alert.addButton(withTitle: "保持打开")
+            alert.addButton(withTitle: "仍然退出")
+            let response = alert.runModal()
+            if response == .alertFirstButtonReturn {
+                terminationPending = true
+                armTerminationTimeout()
+                requestEndForTermination()
+                return .terminateLater
+            }
+            return response == .alertThirdButtonReturn
+                ? .terminateNow
+                : .terminateCancel
         case "STARTING":
             let alert = NSAlert()
             alert.alertStyle = .informational
@@ -646,6 +665,7 @@ private final class LiveShellAppDelegate: NSObject,
         "LIVE",
         "ENDING",
         "SUMMARIZING",
+        "SUMMARY_RETRYABLE",
         "COMPLETE",
         "FAILED",
     ]
@@ -656,6 +676,7 @@ private final class LiveShellAppDelegate: NSObject,
             "LIVE",
             "ENDING",
             "SUMMARIZING",
+            "SUMMARY_RETRYABLE",
         ].contains(currentPhase)
     }
 
@@ -695,6 +716,8 @@ private final class LiveShellAppDelegate: NSObject,
             return "正在结束"
         case "SUMMARIZING":
             return "正在总结"
+        case "SUMMARY_RETRYABLE":
+            return "总结可重试"
         case "COMPLETE":
             return currentSummaryWritten == true
                 ? "总结已保存"
@@ -963,6 +986,10 @@ private final class LiveShellAppDelegate: NSObject,
                     message: "Codex task 的总结保存尚未确认；应用保持打开。"
                 )
             }
+        } else if phase == "SUMMARY_RETRYABLE" {
+            cancelPendingTermination(
+                message: "Live 已结束，但总结等待超时；应用保持打开，可点击 Orb 重试。"
+            )
         } else if phase == "FAILED" {
             cancelPendingTermination(
                 message: "课程总结未确认；请检查状态后再次退出。"
@@ -999,7 +1026,7 @@ private final class LiveShellAppDelegate: NSObject,
     private func armTerminationTimeout() {
         terminationTimeoutTask?.cancel()
         terminationTimeoutTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 210_000_000_000)
+            try? await Task.sleep(nanoseconds: 600_000_000_000)
             guard
                 !Task.isCancelled,
                 let self,

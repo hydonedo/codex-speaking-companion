@@ -11,7 +11,11 @@ During a lesson:
 - microphone audio is sent through WebRTC to the service powering Codex
   realtime;
 - realtime transcript events are collected in memory for the current lesson;
-- the current transcript is sent once for the lesson summary;
+- bounded transcript segments may be sent to isolated ephemeral checkpoint
+  turns every 20 accepted items or three minutes;
+- checkpoint candidates remain in bridge memory; End sends those candidates
+  plus the uncovered transcript tail to one final summary turn, or sends the
+  complete bounded transcript when no checkpoint was accepted;
 - the complete transcript and validated summary are sent to the dedicated
   Codex task as a lesson-record turn.
 
@@ -37,9 +41,10 @@ The App stores:
 - `live-learning-state.json`: latest completed session metadata, next focus,
   and up to 200 Feynman review prompts;
 - `diagnostics/*.json`: content-free lifecycle states, timestamps, event/source
-  counts, completion status, a random session ID, backend version, safe failure
-  codes, SHA-256 error/unknown-close-reason fingerprints, and a SHA-256 digest
-  of the bound task ID;
+  and checkpoint counts, summary duration, completion status, a random session
+  ID, backend version, safe failure codes, SHA-256
+  error/unknown-close-reason fingerprints, and a SHA-256 digest of the bound
+  task ID;
 - `Workspace/`: the local read-only working directory supplied to app-server.
 
 Learning state, including a transient copy in the recovery journal, can contain
@@ -57,6 +62,7 @@ The App does not intentionally store:
 - bootstrap tokens;
 - authentication tokens or API keys;
 - complete transcript text in diagnostics;
+- checkpoint prompts, evidence, or source quotes in local files;
 - app-server stderr content;
 - browser cookies after the App exits;
 - analytics or telemetry.

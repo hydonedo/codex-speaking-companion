@@ -57,6 +57,19 @@
   optional user-controlled Dock instructions after a full Quit.
 - Removed the provisional public contact email; GitHub Issues and Private
   Vulnerability Reporting remain the published project channels.
+- Added serialized, best-effort rolling evidence checkpoints every 20 accepted
+  transcript items or three minutes. Checkpoints are ephemeral, memory-only,
+  learner-evidence validated, and never generate Feynman prompts.
+- Changed End to merge validated checkpoints with the uncovered transcript
+  tail before one final summary, while falling back to the complete bounded
+  transcript when no checkpoint succeeds.
+- Added per-turn timeouts with official `turn/interrupt`, terminal
+  confirmation before final-summary retry, fail-closed checkpoint cleanup, a
+  `SUMMARY_RETRYABLE` state, and summary-only retry without a second realtime
+  stop.
+- Added retry-aware Orb, browser, menu-bar, and safe-Quit behavior, plus
+  79-item, 120-item, 60,000-character, privacy, and integration regression
+  coverage.
 
 No release tag, binary distribution, Developer ID signing, or notarization has
 occurred.

@@ -112,6 +112,8 @@ function overlayFallbackCaption() {
     case "ENDING":
     case "SUMMARIZING":
       return "Creating your lesson summary…";
+    case "SUMMARY_RETRYABLE":
+      return "Summary paused. Click the orb to retry.";
     case "FAILED":
       return "Speaking Companion is unavailable.";
     default:
@@ -130,12 +132,17 @@ function updateOverlayAction() {
   if (!IS_OVERLAY) return;
   const ready = state.phase === "READY" || state.phase === "COMPLETE";
   const live = state.phase === "LIVE";
+  const retryable = state.phase === "SUMMARY_RETRYABLE";
   let label = "Speaking Companion is busy";
   if (ready) label = "Start English lesson";
   if (live) label = "End lesson and summarize";
+  if (retryable) label = "Retry lesson summary";
   if (state.phase === "FAILED") label = "Speaking Companion is unavailable";
   ui.overlayOrb.setAttribute("aria-label", label);
-  ui.overlayOrb.setAttribute("aria-disabled", String(!ready && !live));
+  ui.overlayOrb.setAttribute(
+    "aria-disabled",
+    String(!ready && !live && !retryable),
+  );
   ui.overlayOrb.setAttribute(
     "aria-busy",
     String(["STARTING", "ENDING", "SUMMARIZING"].includes(state.phase)),
@@ -152,13 +159,18 @@ function setPhase(phase, message = "") {
 
   const ready = phase === "READY" || phase === "COMPLETE";
   const live = phase === "LIVE";
+  const retryable = phase === "SUMMARY_RETRYABLE";
   const ending = phase === "ENDING" || phase === "SUMMARIZING";
 
   ui.start.disabled = !ready;
   ui.voice.disabled = !ready;
   ui.mute.disabled = !live;
-  ui.end.disabled = !live;
-  ui.end.textContent = ending ? "Summarizing…" : "End & Summarize";
+  ui.end.disabled = !live && !retryable;
+  ui.end.textContent = retryable
+    ? "Retry Summary"
+    : ending
+      ? "Summarizing…"
+      : "End & Summarize";
   ui.overlayOrb.dataset.phase = phase.toLowerCase();
   updateOverlayAction();
   renderOverlayCaption();
@@ -231,7 +243,11 @@ async function api(path, options = {}) {
     const message = typeof body === "object" && body?.error
       ? body.error
       : `Request failed (${response.status})`;
-    throw new Error(message);
+    const error = new Error(message);
+    if (typeof body === "object" && typeof body?.code === "string") {
+      error.code = body.code;
+    }
+    throw error;
   }
   return body;
 }
@@ -252,7 +268,22 @@ async function bootstrap() {
   state.csrf = body.csrf;
   history.replaceState(null, "", `${location.pathname}${location.search}`);
   populateVoices(body.voices, body.defaultVoice);
-  setPhase("READY", "Ready");
+  const initialPhase = String(body.state?.state || "READY").toUpperCase();
+  const allowedInitialPhases = new Set([
+    "READY",
+    "STARTING",
+    "LIVE",
+    "ENDING",
+    "SUMMARIZING",
+    "SUMMARY_RETRYABLE",
+    "COMPLETE",
+    "FAILED",
+  ]);
+  state.backendActive = body.state?.active === true;
+  setPhase(
+    allowedInitialPhases.has(initialPhase) ? initialPhase : "READY",
+    allowedInitialPhases.has(initialPhase) ? initialPhase : "Ready",
+  );
   void connectEventStream();
 }
 
@@ -397,13 +428,31 @@ function handleServerEvent(eventName, data) {
   if (marker.includes("status") || marker.includes("state")) {
     const next = String(payload.state || data.state || "").toUpperCase();
     const message = payload.message || data.message || next;
-    if (next && ["READY", "LIVE", "ENDING", "SUMMARIZING", "COMPLETE", "FAILED"].includes(next)) {
+    if (
+      next &&
+      [
+        "READY",
+        "STARTING",
+        "LIVE",
+        "ENDING",
+        "SUMMARIZING",
+        "SUMMARY_RETRYABLE",
+        "COMPLETE",
+        "FAILED",
+      ].includes(next)
+    ) {
       setPhase(next, message);
       if (next === "ENDING" || next === "SUMMARIZING") {
         stopTimer();
         disableMicrophone();
       }
       if (next === "COMPLETE") {
+        state.backendActive = false;
+        flushActiveTranscript();
+        renderTranscript();
+        cleanupWebRTC();
+      }
+      if (next === "SUMMARY_RETRYABLE") {
         state.backendActive = false;
         flushActiveTranscript();
         renderTranscript();
@@ -649,12 +698,19 @@ function toggleMute() {
 
 function endLesson() {
   if (state.endPromise) return state.endPromise;
-  if (state.phase !== "LIVE") return Promise.resolve();
+  if (!["LIVE", "SUMMARY_RETRYABLE"].includes(state.phase)) {
+    return Promise.resolve();
+  }
 
   state.endPromise = (async () => {
+    const retrying = state.phase === "SUMMARY_RETRYABLE";
+    clearError();
     stopTimer();
     disableMicrophone();
-    setPhase("ENDING", "Ending Live session…");
+    setPhase(
+      retrying ? "SUMMARIZING" : "ENDING",
+      retrying ? "Retrying lesson summary…" : "Ending Live session…",
+    );
     try {
       setPhase("SUMMARIZING", "Creating lesson summary…");
       const result = await api("/api/end", {
@@ -664,6 +720,14 @@ function endLesson() {
       state.backendActive = false;
       flushActiveTranscript();
       renderTranscript();
+      if (result?.retryable === true) {
+        setPhase(
+          "SUMMARY_RETRYABLE",
+          result.message || "Summary timed out. Click to retry.",
+        );
+        showError(result.message || "总结超时；可以点击 Orb 重试。");
+        return result;
+      }
       if (typeof result?.summary === "string" && result.summary.trim()) {
         ui.summary.textContent = result.summary;
       } else {
@@ -673,6 +737,16 @@ function endLesson() {
       setPhase("COMPLETE", "Lesson complete");
       return result;
     } catch (error) {
+      if (error?.code === "SUMMARY_TIMEOUT") {
+        state.backendActive = false;
+        setPhase("SUMMARY_RETRYABLE", "Summary timed out. Click to retry.");
+        showError(error);
+        return {
+          retryable: true,
+          code: "SUMMARY_TIMEOUT",
+          summaryWritten: false,
+        };
+      }
       await abortBridge();
       setPhase("FAILED", "Summary failed");
       showError(error);
@@ -722,7 +796,10 @@ function resetLessonView() {
 function activateOverlayLesson() {
   if (state.phase === "READY" || state.phase === "COMPLETE") {
     void startLesson();
-  } else if (state.phase === "LIVE") {
+  } else if (
+    state.phase === "LIVE" ||
+    state.phase === "SUMMARY_RETRYABLE"
+  ) {
     void endLesson();
   }
 }

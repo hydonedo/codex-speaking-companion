@@ -26,8 +26,15 @@ cd "$workspace"
 /usr/bin/env node --check live/bridge.mjs
 /usr/bin/env node --check live/config.mjs
 /usr/bin/env node --check live/core.mjs
+/usr/bin/env node --check live/rolling-summary.mjs
+/usr/bin/env node --check live/turn-lifecycle.mjs
 /usr/bin/env node --check live/public/app.js
-/usr/bin/env node --test live/core.test.mjs live/config.test.mjs
+/usr/bin/env node --test \
+  live/core.test.mjs \
+  live/config.test.mjs \
+  live/rolling-summary.test.mjs \
+  live/turn-lifecycle.test.mjs \
+  live/rolling-integration.test.mjs
 
 if /usr/bin/env rg -n \
   -e '"browser_use_full_cdp_access"|"code_mode_host"|"skill_search"' \
@@ -52,6 +59,8 @@ fi
 test -f "$app_path/Contents/Resources/live/bridge.mjs"
 test -f "$app_path/Contents/Resources/live/config.mjs"
 test -f "$app_path/Contents/Resources/live/core.mjs"
+test -f "$app_path/Contents/Resources/live/rolling-summary.mjs"
+test -f "$app_path/Contents/Resources/live/turn-lifecycle.mjs"
 test -f "$app_path/Contents/Resources/live/public/app.js"
 test -f "$app_path/Contents/Resources/live/public/orb.png"
 test -f "$app_path/Contents/Resources/AppIcon.icns"
@@ -147,6 +156,9 @@ dry_run=$(
 [[ "$dry_run" == *'"taskBindingPersistence": "after_confirmed_summary"'* ]]
 [[ "$dry_run" == *'"present": false'* ]]
 [[ "$dry_run" == *'"rawAudioStorage": false'* ]]
+[[ "$dry_run" == *'"persistence": "memory_only"'* ]]
+[[ "$dry_run" == *'"failureMode": "full_transcript_fallback"'* ]]
+[[ "$dry_run" == *'"timeoutState": "summary_retryable_after_safe_turn_termination"'* ]]
 test ! -e "$validation_data/config.json"
 test ! -e "$validation_data/pending-task-binding.json"
 

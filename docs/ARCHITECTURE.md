@@ -7,8 +7,10 @@ flowchart LR
     U["Learner"] -->|microphone| W["Non-persistent WKWebView"]
     W -->|WebRTC| R["Codex realtime"]
     R -->|audio + transcript events| W
+    R -->|every 20 items or 3 minutes| C["Ephemeral evidence checkpoint"]
     W -->|End| B["Loopback Node bridge"]
-    B -->|isolated summary turn| S["Grounded summary validator"]
+    C -->|validated candidates in memory| B
+    B -->|checkpoints + uncovered tail| S["Grounded final summary validator"]
     S -->|exact record turn| T["Dedicated Codex task"]
     S -->|review prompts + next focus| L["Local learning state"]
     L -->|due Feynman prompts| R
@@ -49,11 +51,34 @@ The zero-dependency Node bridge:
 - uses a one-time bootstrap token, private cookie, and CSRF token;
 - launches one process-scoped `codex app-server`;
 - owns the 15-minute automatic End;
+- runs at most one best-effort, ephemeral summary checkpoint at a time;
+- keeps checkpoint candidates only in process memory and generates Feynman
+  prompts only during the final summary;
 - validates the current transcript and summary source quotes;
 - writes one exact summary record to the dedicated task;
 - updates local Feynman review state atomically.
 
 The bridge never handles PCM and does not store raw audio.
+
+Checkpoint coverage advances only after the segment hash and learner-only
+source quotes validate. A rejected or unavailable checkpoint cannot fail the
+Live conversation: uncovered text remains in the final tail, and a first
+checkpoint failure falls back to the complete bounded transcript. End stops
+realtime once, freezes the transcript, and interrupts any checkpoint that does
+not finish within a short grace period.
+
+Merged checkpoint candidates are capped by field length, item count, and a
+16-KB evidence budget. Before the final turn, the bridge compares the rolling
+prompt with the ordinary full-transcript prompt and uses the smaller one, so
+rolling work cannot make the final model input larger than the existing
+fallback.
+
+A final-summary timeout enters `SUMMARY_RETRYABLE` only after the old turn is
+confirmed terminal/interrupted, or before any summary turn was sent. The
+transcript and validated checkpoints remain in bridge memory, the Orb offers a
+summary-only retry, and realtime is not stopped a second time. An
+unconfirmed checkpoint termination blocks the final summary rather than
+running two analysis turns concurrently.
 
 ## Task binding
 

@@ -62,6 +62,9 @@ Verified in the private LAB lineage:
 - optional captions;
 - manual End;
 - transcript-bounded summary with exact source-quote validation;
+- in-memory rolling evidence checkpoints every 20 accepted items or three
+  minutes, with one final Feynman summary at End;
+- summary-only retry after a safely interrupted final-summary timeout;
 - learner-only correction evidence and issue-linked Feynman prompts;
 - one persistent Codex task;
 - local Feynman review state;
@@ -167,6 +170,9 @@ not silently create a replacement and split the learning history.
 
 The bridge automatically Ends an active lesson after 15 minutes. A failed or
 empty transcript is never presented as a successful lesson.
+If the final summary times out after Live has stopped, the Orb changes to
+`Retry Summary`; that retry does not restart or stop the realtime session
+again.
 
 ## Local controls
 
@@ -202,6 +208,9 @@ after Quit.
 - Audio is transmitted by WebRTC to the service powering Codex realtime.
 - The transcript and lesson summary are sent to and stored in the dedicated
   Codex task.
+- During Live, bounded transcript segments may also be analyzed by isolated
+  ephemeral checkpoint turns. Their validated candidates stay only in bridge
+  memory; diagnostics store counts and timing, not checkpoint text.
 - Local learning state stores the latest focus and up to 200 review prompts,
   including short exact transcript excerpts.
 - Local diagnostics contain states and counts, not transcript text, SDP,
