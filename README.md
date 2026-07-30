@@ -1,5 +1,7 @@
 # Codex Speaking Companion
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 An ambient macOS speaking-practice companion: click the Orb, talk for a few
 minutes, End the lesson, and carry transcript-grounded corrections and
 Feynman review prompts into the next session.
@@ -30,11 +32,29 @@ normal conversational response, not a mandatory rewrite. Corrections are
 reserved for clear grammar, meaning, or distinctly non-idiomatic issues; empty
 feedback categories are a valid successful lesson result.
 
+## Current language support
+
+The verified learning profile is designed for Chinese-speaking learners
+practicing English:
+
+- target language: English;
+- live conversation: English by default;
+- coaching: brief Chinese only when an English correction would otherwise be
+  unclear;
+- lesson summary: Chinese-first topic, progress, and correction explanations
+  with English examples;
+- interface: a mixture of English and Chinese labels, not full localization.
+
+The Chinese README localizes the documentation, not the learning engine. The
+current source Alpha does not claim Chinese as a validated target language,
+full Chinese UI localization, automatic arbitrary-language profiles,
+phoneme-level pronunciation scoring, or accent grading.
+
 ## Current scope
 
-The source Alpha currently targets English conversation with brief
-Chinese-first explanations. The architecture is multilingual-ready, but
-additional languages have not yet passed runtime validation.
+The source Alpha currently implements English as the target language with
+brief Chinese coaching. The project is designed to explore future language
+profiles, but no additional target language has passed runtime validation.
 
 Verified in the private LAB lineage:
 
@@ -208,23 +228,24 @@ tree, create a tracked-file-only source package with:
 ./scripts/export-source.sh
 ```
 
-## Multilingual direction
+## Multilingual roadmap (not implemented)
 
-The intended language contract is voice-first:
+One future design direction is a voice-first language profile:
 
 > “Practice Japanese, explain in Chinese, B1, for ten minutes.”
 
-The tutor should repeat the profile once, wait for confirmation, then lock:
+This voice command and profile lock are not implemented in the current source
+Alpha. A future version could repeat the profile once, wait for confirmation,
+then lock:
 
 - target language;
 - coaching language;
 - proficiency;
 - lesson goal.
 
-English remains the only verified learning profile in the current source
-Alpha. Language
-contributors should add invented test fixtures and language-specific display
-support before claiming runtime support.
+English remains the only verified target-language profile in the current
+source Alpha. Language contributors should add invented test fixtures and
+language-specific display support before claiming runtime support.
 
 ## Contributing
 

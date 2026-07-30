@@ -12,6 +12,9 @@
 - Replaced broad child-environment inheritance with an allowlist.
 - Added offline configuration tests, source validation, and macOS CI.
 - Made the macOS CI install its explicit ripgrep validation dependency.
+- Added English and Simplified Chinese README entry points, with an explicit
+  boundary between the verified English-target/Chinese-coaching profile and
+  unimplemented multilingual roadmap items.
 - Added privacy, security, contributing, known-issues, architecture, asset,
   and manual-test documentation.
 - Recorded the maintainer's 2026-07-30 confirmation that the Orb was generated
